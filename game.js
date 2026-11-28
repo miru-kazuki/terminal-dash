@@ -418,6 +418,7 @@ function executeMenuAction() {
 function pauseGame() {
     if (gameState !== "PLAYING") return;
     gameState = "PAUSED";
+    document.querySelector(".game-container").classList.remove("is-playing");
     selectedPauseIndex = 0;
     updatePauseSelection();
 
@@ -431,6 +432,7 @@ function pauseGame() {
 function resumeGame() {
     if (gameState !== "PAUSED") return;
     gameState = "PLAYING";
+    document.querySelector(".game-container").classList.add("is-playing");
     document.getElementById("pauseScreen").classList.add("hidden");
 
     if (bgm) {

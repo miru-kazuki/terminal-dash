@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TERMINAL DASH</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="terminal-wrapper">
@@ -168,14 +168,14 @@
 
         <!-- TOUCH CONTROLS UNTUK MOBILE / TABLET -->
         <div id="mobileControls" class="mobile-controls">
-            <button type="button" id="btnFlip" class="touch-btn flip-btn">[ &udarr; GRAVITY_FLIP ]</button>
-            <button type="button" id="btnPause" class="touch-btn pause-btn">[ || ]</button>
-            <button type="button" id="btnJump" class="touch-btn jump-btn">[ &uarr; JUMP ]</button>
+            <button type="button" id="btnFlip" class="touch-btn flip-btn" aria-label="Flip Gravity">&#8645;</button>
+            <button type="button" id="btnPause" class="touch-btn pause-btn" aria-label="Pause">&#10074;&#10074;</button>
+            <button type="button" id="btnJump" class="touch-btn jump-btn" aria-label="Jump">&#8593;</button>
         </div>
     </div>
 
     <audio id="bgm" preload="auto"></audio>
 
-    <script src="game.js?v=2"></script>
+    <script src="game.js"></script>
 </body>
 </html>
