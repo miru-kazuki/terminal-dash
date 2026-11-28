@@ -22,9 +22,9 @@ let targetWinTime = gameModes[modeIndex].duration;
 
 // --- DAFTAR LAGU (BGM & BPM) ---
 const songList = [
-    { title: "WILLPOWER", src: "./assets/Willpower.mp3", bpm: 140 },
+    { title: "WILLPOWER", src: "./assets/Willpower.mp3", bpm: 128 },
     { title: "MARBLE_STORM", src: "./assets/MarbleStorm.mp3", bpm: 140 }, // Sesuaikan nama file & BPM
-    { title: "NIGHT_KERNEL", src: "./assets/NightKernel.mp3", bpm: 115 }        // Sesuaikan nama file & BPM
+    { title: "NIGHT_KERNEL", src: "./assets/NightKernel.mp3", bpm: 115 }   // Sesuaikan nama file & BPM
 ];
 let songIndex = 0;
 let currentBPM = songList[songIndex].bpm;
@@ -138,6 +138,14 @@ function setupMenuEvents() {
             executeMenuAction();
         });
     });
+
+    const manualBox = document.getElementById("manualBox");
+    if (manualBox) {
+        manualBox.addEventListener("click", () => {
+            manualBox.classList.add("hidden");
+            playSfx("flip");
+        });
+    }
 
     const pauseItems = document.querySelectorAll(".pause-item");
     pauseItems.forEach((item, index) => {
@@ -288,6 +296,7 @@ function returnToMainMenu() {
         bgm.pause();
         bgm.currentTime = 0;
     }
+    document.getElementById("manualBox").classList.add("hidden");
     document.getElementById("pauseScreen").classList.add("hidden");
     document.getElementById("endScreen").classList.add("hidden");
     document.getElementById("startScreen").classList.remove("hidden");
@@ -371,6 +380,7 @@ function startGame() {
     coins = [];
     particles = [];
 
+    document.getElementById("manualBox").classList.add("hidden");
     document.getElementById("startScreen").classList.add("hidden");
     document.getElementById("pauseScreen").classList.add("hidden");
     document.getElementById("endScreen").classList.add("hidden");
@@ -396,6 +406,17 @@ function handleInput(e) {
 
     // 1. Navigasi saat berada di MAIN MENU (START)
     if (gameState === "START") {
+        const manualBox = document.getElementById("manualBox");
+
+        // Jika pop-up README terbuka, ESC atau Enter/Space langsung menutupnya
+        if (manualBox && !manualBox.classList.contains("hidden")) {
+            if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+                manualBox.classList.add("hidden");
+                playSfx("flip");
+            }
+            return;
+        }
+
         const menuItems = document.querySelectorAll(".menu-item");
         const totalItems = menuItems.length;
         const currentAction = menuItems[selectedMenuIndex].getAttribute("data-action");
