@@ -82,6 +82,7 @@ const levelPattern = [
 
 let bgm;
 let audioCtx;
+let touchStartY = 0;
 
 window.onload = function () {
     board = document.getElementById("board");
@@ -107,11 +108,85 @@ window.onload = function () {
 
     setupLoginEvents();
     setupMenuEvents();
+    setupMobileControls();
     checkAuthStatus();
 
     window.addEventListener("keydown", handleInput, true);
     requestAnimationFrame(gameLoop);
 };
+
+// --- AKSI PLAYER (SHARED UNTUK KEYBOARD & TOUCH) ---
+function triggerPlayerJump() {
+    if (gameState === "PLAYING" && player.isGrounded) {
+        player.velocityY = -jumpForce * player.gravityDir;
+        player.isGrounded = false;
+        playSfx("jump");
+    }
+}
+
+function triggerPlayerFlip() {
+    if (gameState === "PLAYING" && player.isGrounded) {
+        player.gravityDir *= -1;
+        player.isGrounded = false;
+        player.velocityY = 2.5 * player.gravityDir;
+        playSfx("flip");
+    }
+}
+
+// --- SETUP KONTROL SENTUH MOBILE ---
+function setupMobileControls() {
+    const btnJump = document.getElementById("btnJump");
+    const btnFlip = document.getElementById("btnFlip");
+    const btnPause = document.getElementById("btnPause");
+
+    if (btnJump) {
+        btnJump.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            triggerPlayerJump();
+        });
+    }
+
+    if (btnFlip) {
+        btnFlip.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            triggerPlayerFlip();
+        });
+    }
+
+    if (btnPause) {
+        btnPause.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (gameState === "PLAYING") {
+                pauseGame();
+            } else if (gameState === "PAUSED") {
+                resumeGame();
+            }
+        });
+    }
+
+    // Gesture langsung di canvas saat bermain (Tap = Jump, Swipe Atas/Bawah = Flip Gravity)
+    if (board) {
+        board.addEventListener("touchstart", (e) => {
+            if (gameState !== "PLAYING") return;
+            e.preventDefault();
+            touchStartY = e.touches[0].clientY;
+            triggerPlayerJump();
+        }, { passive: false });
+
+        board.addEventListener("touchmove", (e) => {
+            if (gameState !== "PLAYING") return;
+            e.preventDefault();
+            const currentY = e.touches[0].clientY;
+            const diffY = currentY - touchStartY;
+
+            // Jika swipe vertikal cukup jauh (> 35px), balik gravitasi
+            if (Math.abs(diffY) > 35) {
+                triggerPlayerFlip();
+                touchStartY = currentY;
+            }
+        }, { passive: false });
+    }
+}
 
 // --- SISTEM AUTH / LOGIN LOCALSTORAGE ---
 function setupLoginEvents() {
@@ -201,7 +276,7 @@ function renderLeaderboard() {
     const activeTag = document.getElementById("lbCurrentUserTag");
     if (!tbody) return;
 
-    activeTag.textContent = `OPERATOR: ${currentPlayer}`;
+    activeTag.textContent = `OP: ${currentPlayer}`;
     tbody.innerHTML = "";
 
     if (leaderboardData.length === 0) {
@@ -240,7 +315,7 @@ function applySelectedSong() {
     }
 }
 
-// --- SETUP EVENT MOUSE (HOVER & CLICK) UNTUK SEMUA MENU ---
+// --- SETUP EVENT MOUSE / TAP UNTUK SEMUA MENU ---
 function setupMenuEvents() {
     const menuItems = document.querySelectorAll(".menu-item");
     menuItems.forEach((item, index) => {
@@ -440,6 +515,10 @@ function playSfx(type) {
     if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain);
@@ -533,7 +612,6 @@ function startGame() {
 
 // --- KONTROL PEMAIN & NAVIGASI KEYBOARD ---
 function handleInput(e) {
-    // Biarkan keyboard mengetik normal saat di layar LOGIN
     if (gameState === "LOGIN") return;
 
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(e.code)) {
@@ -545,7 +623,6 @@ function handleInput(e) {
         const manualBox = document.getElementById("manualBox");
         const leaderboardBox = document.getElementById("leaderboardBox");
 
-        // Jika pop-up Leaderboard terbuka, ESC / Enter / Space menutupnya
         if (leaderboardBox && !leaderboardBox.classList.contains("hidden")) {
             if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
                 leaderboardBox.classList.add("hidden");
@@ -554,7 +631,6 @@ function handleInput(e) {
             return;
         }
 
-        // Jika pop-up README terbuka, ESC / Enter / Space menutupnya
         if (manualBox && !manualBox.classList.contains("hidden")) {
             if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
                 manualBox.classList.add("hidden");
@@ -637,17 +713,12 @@ function handleInput(e) {
         return;
     }
 
-    if ((e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") && player.isGrounded) {
-        player.velocityY = -jumpForce * player.gravityDir;
-        player.isGrounded = false;
-        playSfx("jump");
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        triggerPlayerJump();
     }
 
-    if ((e.code === "ArrowDown" || e.code === "KeyS") && player.isGrounded) {
-        player.gravityDir *= -1;
-        player.isGrounded = false;
-        player.velocityY = 2.5 * player.gravityDir;
-        playSfx("flip");
+    if (e.code === "ArrowDown" || e.code === "KeyS") {
+        triggerPlayerFlip();
     }
 }
 

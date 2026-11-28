@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TERMINAL DASH</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -10,13 +10,14 @@
     <div class="terminal-wrapper">
         <header>
             <h1>&gt;_ TERMINAL_DASH</h1>
-            <p class="subtitle">[SPACE / UP] JUMP &nbsp;|&nbsp; [DOWN / S] GRAVITY_FLIP &nbsp;|&nbsp; [ESC] PAUSE</p>
+            <p class="subtitle desktop-hint">[SPACE / UP] JUMP &nbsp;|&nbsp; [DOWN / S] GRAVITY_FLIP &nbsp;|&nbsp; [ESC] PAUSE</p>
+            <p class="subtitle mobile-hint">TAP SCREEN / BUTTONS TO PLAY &nbsp;|&nbsp; LANDSCAPE RECOMMENDED</p>
         </header>
 
         <div class="game-container">
             <canvas id="board"></canvas>
 
-            <!-- LOGIN SCREEN (MUNCUL JIKA BELUM ADA USER TERSIMPAN) -->
+            <!-- LOGIN SCREEN -->
             <div id="loginScreen" class="overlay cli-menu hidden">
                 <div class="cli-header">
                     <span>GUEST@TERMINAL-DASH:~$ ./auth.sh</span>
@@ -27,7 +28,7 @@
                     <h2>// OPERATOR_IDENTIFICATION</h2>
                     <p>Masukkan codename operator untuk menyimpan progres &amp; leaderboard lokal:</p>
                     <form id="loginForm" class="login-form">
-                        <span class="prompt-sign">OPERATOR_ID &gt;_</span>
+                        <span class="prompt-sign">ID &gt;_</span>
                         <input 
                             type="text" 
                             id="playerNameInput" 
@@ -36,13 +37,13 @@
                             autocomplete="off" 
                             required 
                         />
-                        <button type="submit" class="btn-terminal">[ AUTHENTICATE ]</button>
+                        <button type="submit" class="btn-terminal">[ LOGIN ]</button>
                     </form>
                     <p id="loginError" class="error-text hidden">&gt; ERROR: Codename tidak boleh kosong!</p>
                 </div>
 
                 <div class="cli-footer">
-                    <span>TYPE YOUR CODENAME &amp; PRESS [ENTER] TO INITIALIZE SESSION</span>
+                    <span>TYPE CODENAME &amp; PRESS [LOGIN] TO INITIALIZE SESSION</span>
                     <span class="blink">_</span>
                 </div>
             </div>
@@ -51,7 +52,7 @@
             <div id="startScreen" class="overlay cli-menu">
                 <div class="cli-header">
                     <span id="cliUserPrompt">ROOT@TERMINAL-DASH:~$ ./boot.sh</span>
-                    <span class="status-online">[STATUS: ONLINE]</span>
+                    <span class="status-online">[ONLINE]</span>
                 </div>
 
                 <pre class="ascii-logo">
@@ -66,13 +67,13 @@
                         <span class="cursor">&gt;</span> [1] EXECUTE_RUN.EXE <span class="tag">(START)</span>
                     </div>
                     <div class="menu-item" data-action="mode">
-                        <span class="cursor">&nbsp;</span> [2] GAME_MODE: <span id="modeLabel">ENDLESS (∞)</span> <span class="tag">(CHANGE)</span>
+                        <span class="cursor">&nbsp;</span> [2] MODE: <span id="modeLabel">ENDLESS (∞)</span> <span class="tag">(CHANGE)</span>
                     </div>
                     <div class="menu-item" data-action="song">
-                        <span class="cursor">&nbsp;</span> [3] AUDIO_TRACK: <span id="songLabel">WILLPOWER (128 BPM)</span> <span class="tag">(SELECT)</span>
+                        <span class="cursor">&nbsp;</span> [3] TRACK: <span id="songLabel">WILLPOWER (128 BPM)</span> <span class="tag">(SELECT)</span>
                     </div>
                     <div class="menu-item" data-action="leaderboard">
-                        <span class="cursor">&nbsp;</span> [4] VIEW_LEADERBOARD.DB <span class="tag">(HIGH SCORES)</span>
+                        <span class="cursor">&nbsp;</span> [4] VIEW_LEADERBOARD.DB <span class="tag">(TOP 10)</span>
                     </div>
                     <div class="menu-item" data-action="manual">
                         <span class="cursor">&nbsp;</span> [5] CAT README.TXT <span class="tag">(HOW TO PLAY)</span>
@@ -85,45 +86,45 @@
                 <!-- Panel Leaderboard (Pop-up) -->
                 <div id="leaderboardBox" class="manual-box leaderboard-box hidden">
                     <div class="lb-header">
-                        <span>// LOCAL_HIGH_SCORE_DATABASE (TOP 10)</span>
+                        <span>// LOCAL_HIGH_SCORE_DB (TOP 10)</span>
                         <span id="lbCurrentUserTag">ACTIVE: -</span>
                     </div>
-                    <table class="lb-table">
-                        <thead>
-                            <tr>
-                                <th>RANK</th>
-                                <th>OPERATOR</th>
-                                <th>MODE</th>
-                                <th>SCORE</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leaderboardBody">
-                            <!-- Diisi otomatis via JS -->
-                        </tbody>
-                    </table>
-                    <p class="manual-close-hint">[CLICK BOX OR PRESS ESC / ENTER TO CLOSE]</p>
+                    <div class="lb-scroll">
+                        <table class="lb-table">
+                            <thead>
+                                <tr>
+                                    <th>RANK</th>
+                                    <th>OPERATOR</th>
+                                    <th>MODE</th>
+                                    <th>SCORE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="manual-close-hint">[TAP BOX OR PRESS ESC / ENTER TO CLOSE]</p>
                 </div>
 
                 <!-- Panel Instruksi Tersembunyi (Pop-up) -->
                 <div id="manualBox" class="manual-box hidden">
-                    <p>&gt; [SPACE / W / UP] : Melompat melewati Firewall merah</p>
-                    <p>&gt; [S / DOWN]        : Membalik gravitasi (Atas / Bawah)</p>
-                    <p>&gt; [ESC]             : Pause eksekusi program</p>
-                    <p>&gt; [MODES]           : ENDLESS (Skor Tanpa Batas) / SYNC_45s &amp; 90s (Win Mode)</p>
-                    <p class="manual-close-hint">[CLICK BOX OR PRESS ESC / ENTER TO CLOSE]</p>
+                    <p>&gt; [SPACE / W / TAP] : Melompat melewati Firewall merah</p>
+                    <p>&gt; [S / DOWN / FLIP] : Membalik gravitasi (Atas / Bawah)</p>
+                    <p>&gt; [ESC / PAUSE]     : Pause eksekusi program</p>
+                    <p>&gt; [MODES]           : ENDLESS / SYNC_45s &amp; 90s (Win Mode)</p>
+                    <p class="manual-close-hint">[TAP BOX OR PRESS ESC / ENTER TO CLOSE]</p>
                 </div>
 
                 <div class="cli-footer">
-                    <span>USE [UP/DOWN/LEFT/RIGHT] OR MOUSE TO NAVIGATE &amp; [ENTER] TO SELECT</span>
+                    <span>TAP OPTION OR USE KEYBOARD [ENTER] TO SELECT</span>
                     <span class="blink">_</span>
                 </div>
             </div>
 
-            <!-- PAUSE MENU (CLI TERMINAL STYLE) -->
+            <!-- PAUSE MENU -->
             <div id="pauseScreen" class="overlay cli-menu hidden">
                 <div class="cli-header">
-                    <span>ROOT@TERMINAL-DASH:~$ [PROCESS_SUSPENDED]</span>
-                    <span class="status-paused">[STATUS: PAUSED]</span>
+                    <span>ROOT@TERMINAL-DASH:~$ [SUSPENDED]</span>
+                    <span class="status-paused">[PAUSED]</span>
                 </div>
 
                 <div class="pause-title-box">
@@ -144,7 +145,7 @@
                 </div>
 
                 <div class="cli-footer">
-                    <span>PRESS [ESC] TO RESUME OR [ENTER] / CLICK TO EXECUTE</span>
+                    <span>TAP OPTION OR PRESS [ESC] TO RESUME</span>
                     <span class="blink">_</span>
                 </div>
             </div>
@@ -161,8 +162,15 @@
                         <span class="cursor">&nbsp;</span> [ EXIT_TO_TERMINAL ]
                     </div>
                 </div>
-                <div class="end-hint">USE [LEFT/RIGHT] OR MOUSE TO SELECT &amp; [ENTER] TO CONFIRM</div>
+                <div class="end-hint">TAP OPTION OR PRESS [ENTER] TO CONFIRM</div>
             </div>
+        </div>
+
+        <!-- TOUCH CONTROLS UNTUK MOBILE / TABLET -->
+        <div id="mobileControls" class="mobile-controls">
+            <button type="button" id="btnFlip" class="touch-btn flip-btn">[ &udarr; GRAVITY_FLIP ]</button>
+            <button type="button" id="btnPause" class="touch-btn pause-btn">[ || ]</button>
+            <button type="button" id="btnJump" class="touch-btn jump-btn">[ &uarr; JUMP ]</button>
         </div>
     </div>
 
