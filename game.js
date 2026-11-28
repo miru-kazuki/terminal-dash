@@ -149,7 +149,6 @@ function setupMobileControls() {
     const btnJump = document.getElementById("btnJump");
     const btnFlip = document.getElementById("btnFlip");
     const btnPause = document.getElementById("btnPause");
-    const btnFullscreen = document.getElementById("btnFullscreen");
 
     if (btnJump) {
         btnJump.addEventListener("pointerdown", (e) => {
@@ -173,13 +172,6 @@ function setupMobileControls() {
             } else if (gameState === "PAUSED") {
                 resumeGame();
             }
-        });
-    }
-
-    if (btnFullscreen) {
-        btnFullscreen.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            toggleFullscreen();
         });
     }
 
