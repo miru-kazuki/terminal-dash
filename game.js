@@ -24,7 +24,7 @@ let targetWinTime = gameModes[modeIndex].duration;
 const songList = [
     { title: "WILLPOWER", src: "./assets/Willpower.mp3", bpm: 128 },
     { title: "MARBLE_STORM", src: "./assets/MarbleStorm.mp3", bpm: 140 }, // Sesuaikan nama file & BPM
-    { title: "NIGHT_KERNEL", src: "./assets/NightKernel.mp3", bpm: 115 }   // Sesuaikan nama file & BPM
+    { title: "ELECTROMAN_ADVENTURES", src: "./assets/ElectromanAdventures.mp3", bpm: 170 }   // Sesuaikan nama file & BPM
 ];
 let songIndex = 0;
 let currentBPM = songList[songIndex].bpm;
