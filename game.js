@@ -4,10 +4,13 @@ const boardWidth = 1100;
 const boardHeight = 420;
 let context;
 
-// --- STATE GAME & HIGH SCORE ---
-let gameState = "START"; // START, PLAYING, PAUSED, GAMEOVER, WIN
+// --- STATE GAME, AUTH & HIGH SCORE ---
+let gameState = "LOGIN"; // LOGIN, START, PLAYING, PAUSED, GAMEOVER, WIN
+let currentPlayer = localStorage.getItem("terminalDashCurrentPlayer") || "";
+let leaderboardData = JSON.parse(localStorage.getItem("terminalDashLeaderboard")) || [];
+
 let score = 0;
-let highScore = parseInt(localStorage.getItem("terminalDashHighScore")) || 0;
+let highScore = 0;
 let elapsedTime = 0;
 let lastTimestamp = 0;
 
@@ -23,8 +26,8 @@ let targetWinTime = gameModes[modeIndex].duration;
 // --- DAFTAR LAGU (BGM & BPM) ---
 const songList = [
     { title: "WILLPOWER", src: "./assets/Willpower.mp3", bpm: 128 },
-    { title: "MARBLE_STORM", src: "./assets/MarbleStorm.mp3", bpm: 140 }, // Sesuaikan nama file & BPM
-    { title: "ELECTROMAN_ADVENTURES", src: "./assets/ElectromanAdventures.mp3", bpm: 170 }   // Sesuaikan nama file & BPM
+    { title: "MARBLE_STORM", src: "./assets/MarbleStorm.mp3", bpm: 140 },
+    { title: "ELECTROMAN_ADVENTURES", src: "./assets/ElectromanAdventures.mp3", bpm: 170 }
 ];
 let songIndex = 0;
 let currentBPM = songList[songIndex].bpm;
@@ -102,11 +105,124 @@ window.onload = function () {
         });
     }
 
+    setupLoginEvents();
     setupMenuEvents();
-    window.addEventListener("keydown", handleInput, true);
+    checkAuthStatus();
 
+    window.addEventListener("keydown", handleInput, true);
     requestAnimationFrame(gameLoop);
 };
+
+// --- SISTEM AUTH / LOGIN LOCALSTORAGE ---
+function setupLoginEvents() {
+    const loginForm = document.getElementById("loginForm");
+    const nameInput = document.getElementById("playerNameInput");
+    const loginError = document.getElementById("loginError");
+
+    if (loginForm) {
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const rawName = nameInput.value.trim().toUpperCase();
+            if (!rawName) {
+                loginError.classList.remove("hidden");
+                playSfx("crash");
+                return;
+            }
+
+            loginError.classList.add("hidden");
+            currentPlayer = rawName;
+            localStorage.setItem("terminalDashCurrentPlayer", currentPlayer);
+            playSfx("levelup");
+            checkAuthStatus();
+        });
+    }
+}
+
+function checkAuthStatus() {
+    const loginScreen = document.getElementById("loginScreen");
+    const startScreen = document.getElementById("startScreen");
+    const nameInput = document.getElementById("playerNameInput");
+
+    if (!currentPlayer) {
+        gameState = "LOGIN";
+        startScreen.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+        if (nameInput) {
+            nameInput.value = "";
+            setTimeout(() => nameInput.focus(), 50);
+        }
+    } else {
+        gameState = "START";
+        selectedMenuIndex = 0;
+        updateMenuSelection();
+        loginScreen.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+
+        document.getElementById("cliUserPrompt").textContent = `${currentPlayer}@TERMINAL-DASH:~$ ./boot.sh`;
+        const playerRecord = leaderboardData.find((entry) => entry.name === currentPlayer);
+        highScore = playerRecord ? playerRecord.score : 0;
+    }
+}
+
+function logoutPlayer() {
+    currentPlayer = "";
+    localStorage.removeItem("terminalDashCurrentPlayer");
+    playSfx("flip");
+    checkAuthStatus();
+}
+
+// --- SISTEM LEADERBOARD LOCALSTORAGE ---
+function saveScoreToLeaderboard(playerName, newScore, modeName) {
+    if (!playerName || newScore <= 0) return;
+
+    const existingIndex = leaderboardData.findIndex((item) => item.name === playerName);
+
+    if (existingIndex !== -1) {
+        if (newScore > leaderboardData[existingIndex].score) {
+            leaderboardData[existingIndex].score = newScore;
+            leaderboardData[existingIndex].mode = modeName;
+        }
+    } else {
+        leaderboardData.push({
+            name: playerName,
+            score: newScore,
+            mode: modeName
+        });
+    }
+
+    leaderboardData.sort((a, b) => b.score - a.score);
+    leaderboardData = leaderboardData.slice(0, 10);
+
+    localStorage.setItem("terminalDashLeaderboard", JSON.stringify(leaderboardData));
+}
+
+function renderLeaderboard() {
+    const tbody = document.getElementById("leaderboardBody");
+    const activeTag = document.getElementById("lbCurrentUserTag");
+    if (!tbody) return;
+
+    activeTag.textContent = `OPERATOR: ${currentPlayer}`;
+    tbody.innerHTML = "";
+
+    if (leaderboardData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#8892B0; padding:16px;">[NO_RECORDS_FOUND // PLAY A RUN TO LOG DATA]</td></tr>`;
+        return;
+    }
+
+    leaderboardData.forEach((entry, index) => {
+        const tr = document.createElement("tr");
+        if (index === 0) tr.classList.add("top-rank");
+        if (entry.name === currentPlayer) tr.classList.add("current-player-row");
+
+        tr.innerHTML = `
+            <td>#${index + 1}</td>
+            <td>${entry.name}</td>
+            <td>${entry.mode || "ENDLESS"}</td>
+            <td>${entry.score}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
 
 // --- APPLY LAGU TERPILIH KE AUDIO ELEMENT & LABEL MENU ---
 function applySelectedSong() {
@@ -143,6 +259,14 @@ function setupMenuEvents() {
     if (manualBox) {
         manualBox.addEventListener("click", () => {
             manualBox.classList.add("hidden");
+            playSfx("flip");
+        });
+    }
+
+    const leaderboardBox = document.getElementById("leaderboardBox");
+    if (leaderboardBox) {
+        leaderboardBox.addEventListener("click", () => {
+            leaderboardBox.classList.add("hidden");
             playSfx("flip");
         });
     }
@@ -203,8 +327,15 @@ function executeMenuAction() {
     } else if (action === "song") {
         songIndex = (songIndex + 1) % songList.length;
         applySelectedSong();
+    } else if (action === "leaderboard") {
+        document.getElementById("manualBox").classList.add("hidden");
+        renderLeaderboard();
+        document.getElementById("leaderboardBox").classList.toggle("hidden");
     } else if (action === "manual") {
+        document.getElementById("leaderboardBox").classList.add("hidden");
         document.getElementById("manualBox").classList.toggle("hidden");
+    } else if (action === "switchuser") {
+        logoutPlayer();
     }
 }
 
@@ -297,6 +428,7 @@ function returnToMainMenu() {
         bgm.currentTime = 0;
     }
     document.getElementById("manualBox").classList.add("hidden");
+    document.getElementById("leaderboardBox").classList.add("hidden");
     document.getElementById("pauseScreen").classList.add("hidden");
     document.getElementById("endScreen").classList.add("hidden");
     document.getElementById("startScreen").classList.remove("hidden");
@@ -381,6 +513,7 @@ function startGame() {
     particles = [];
 
     document.getElementById("manualBox").classList.add("hidden");
+    document.getElementById("leaderboardBox").classList.add("hidden");
     document.getElementById("startScreen").classList.add("hidden");
     document.getElementById("pauseScreen").classList.add("hidden");
     document.getElementById("endScreen").classList.add("hidden");
@@ -400,6 +533,9 @@ function startGame() {
 
 // --- KONTROL PEMAIN & NAVIGASI KEYBOARD ---
 function handleInput(e) {
+    // Biarkan keyboard mengetik normal saat di layar LOGIN
+    if (gameState === "LOGIN") return;
+
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape"].includes(e.code)) {
         e.preventDefault();
     }
@@ -407,8 +543,18 @@ function handleInput(e) {
     // 1. Navigasi saat berada di MAIN MENU (START)
     if (gameState === "START") {
         const manualBox = document.getElementById("manualBox");
+        const leaderboardBox = document.getElementById("leaderboardBox");
 
-        // Jika pop-up README terbuka, ESC atau Enter/Space langsung menutupnya
+        // Jika pop-up Leaderboard terbuka, ESC / Enter / Space menutupnya
+        if (leaderboardBox && !leaderboardBox.classList.contains("hidden")) {
+            if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+                leaderboardBox.classList.add("hidden");
+                playSfx("flip");
+            }
+            return;
+        }
+
+        // Jika pop-up README terbuka, ESC / Enter / Space menutupnya
         if (manualBox && !manualBox.classList.contains("hidden")) {
             if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
                 manualBox.classList.add("hidden");
@@ -630,7 +776,6 @@ function updateGame(dt) {
 function updateHighScore() {
     if (score > highScore) {
         highScore = score;
-        localStorage.setItem("terminalDashHighScore", highScore);
     }
 }
 
@@ -826,11 +971,17 @@ function drawHUD() {
 
     context.fillText(`SCORE: ${score}`, 18, 26);
     context.fillStyle = "#8892B0";
-    context.fillText(`BEST: ${highScore}`, 180, 26);
+    context.fillText(`BEST: ${highScore}`, 170, 26);
 
     context.fillStyle = "#00FF41";
-    context.fillText(`CLOCK: ${speedMultiplier.toFixed(2)}x`, 360, 26);
+    context.fillText(`CLOCK: ${speedMultiplier.toFixed(2)}x`, 330, 26);
 
+    if (currentPlayer) {
+        context.fillStyle = "#00FFFF";
+        context.fillText(`OP: ${currentPlayer}`, 510, 26);
+    }
+
+    context.fillStyle = "#00FF41";
     if (targetWinTime === Infinity) {
         context.fillText(`SURVIVED: ${elapsedTime.toFixed(1)}s`, boardWidth - 205, 26);
     } else {
@@ -877,6 +1028,7 @@ function updateParticles() {
 function triggerEndGame(result) {
     const isNewRecord = score > 0 && score >= highScore;
     updateHighScore();
+    saveScoreToLeaderboard(currentPlayer, score, gameModes[modeIndex].label);
 
     gameState = result;
     selectedEndIndex = 0;
@@ -899,5 +1051,5 @@ function triggerEndGame(result) {
     }
 
     const recordBadge = isNewRecord ? " [NEW_RECORD!]" : "";
-    finalScoreText.textContent = `SCORE: ${score}${recordBadge} | BEST: ${highScore} | CLOCK: ${speedMultiplier.toFixed(2)}x`;
+    finalScoreText.textContent = `OP: ${currentPlayer} | SCORE: ${score}${recordBadge} | BEST: ${highScore}`;
 }

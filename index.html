@@ -16,10 +16,41 @@
         <div class="game-container">
             <canvas id="board"></canvas>
 
+            <!-- LOGIN SCREEN (MUNCUL JIKA BELUM ADA USER TERSIMPAN) -->
+            <div id="loginScreen" class="overlay cli-menu hidden">
+                <div class="cli-header">
+                    <span>GUEST@TERMINAL-DASH:~$ ./auth.sh</span>
+                    <span class="status-paused">[AUTH_REQUIRED]</span>
+                </div>
+
+                <div class="login-box">
+                    <h2>// OPERATOR_IDENTIFICATION</h2>
+                    <p>Masukkan codename operator untuk menyimpan progres &amp; leaderboard lokal:</p>
+                    <form id="loginForm" class="login-form">
+                        <span class="prompt-sign">OPERATOR_ID &gt;_</span>
+                        <input 
+                            type="text" 
+                            id="playerNameInput" 
+                            maxlength="14" 
+                            placeholder="KETIK NAMA..." 
+                            autocomplete="off" 
+                            required 
+                        />
+                        <button type="submit" class="btn-terminal">[ AUTHENTICATE ]</button>
+                    </form>
+                    <p id="loginError" class="error-text hidden">&gt; ERROR: Codename tidak boleh kosong!</p>
+                </div>
+
+                <div class="cli-footer">
+                    <span>TYPE YOUR CODENAME &amp; PRESS [ENTER] TO INITIALIZE SESSION</span>
+                    <span class="blink">_</span>
+                </div>
+            </div>
+
             <!-- MAIN MENU (CLI TERMINAL STYLE) -->
             <div id="startScreen" class="overlay cli-menu">
                 <div class="cli-header">
-                    <span>ROOT@TERMINAL-DASH:~$ ./boot.sh</span>
+                    <span id="cliUserPrompt">ROOT@TERMINAL-DASH:~$ ./boot.sh</span>
                     <span class="status-online">[STATUS: ONLINE]</span>
                 </div>
 
@@ -40,9 +71,37 @@
                     <div class="menu-item" data-action="song">
                         <span class="cursor">&nbsp;</span> [3] AUDIO_TRACK: <span id="songLabel">WILLPOWER (128 BPM)</span> <span class="tag">(SELECT)</span>
                     </div>
-                    <div class="menu-item" data-action="manual">
-                        <span class="cursor">&nbsp;</span> [4] CAT README.TXT <span class="tag">(HOW TO PLAY)</span>
+                    <div class="menu-item" data-action="leaderboard">
+                        <span class="cursor">&nbsp;</span> [4] VIEW_LEADERBOARD.DB <span class="tag">(HIGH SCORES)</span>
                     </div>
+                    <div class="menu-item" data-action="manual">
+                        <span class="cursor">&nbsp;</span> [5] CAT README.TXT <span class="tag">(HOW TO PLAY)</span>
+                    </div>
+                    <div class="menu-item" data-action="switchuser">
+                        <span class="cursor">&nbsp;</span> [6] SWITCH_OPERATOR <span class="tag">(LOGOUT)</span>
+                    </div>
+                </div>
+
+                <!-- Panel Leaderboard (Pop-up) -->
+                <div id="leaderboardBox" class="manual-box leaderboard-box hidden">
+                    <div class="lb-header">
+                        <span>// LOCAL_HIGH_SCORE_DATABASE (TOP 10)</span>
+                        <span id="lbCurrentUserTag">ACTIVE: -</span>
+                    </div>
+                    <table class="lb-table">
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>OPERATOR</th>
+                                <th>MODE</th>
+                                <th>SCORE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Diisi otomatis via JS -->
+                        </tbody>
+                    </table>
+                    <p class="manual-close-hint">[CLICK BOX OR PRESS ESC / ENTER TO CLOSE]</p>
                 </div>
 
                 <!-- Panel Instruksi Tersembunyi (Pop-up) -->
