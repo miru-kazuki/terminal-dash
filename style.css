@@ -72,7 +72,7 @@ header h1 {
 .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(5, 8, 6, 0.95);
+    background: rgba(5, 8, 6, 0.96);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -488,6 +488,7 @@ header h1 {
         margin-bottom: 4px;
     }
 
+    /* Default di Menu / Login / Pause / End: kotak tinggi dan lega */
     .game-container {
         aspect-ratio: auto;
         height: 58dvh;
@@ -496,14 +497,15 @@ header h1 {
         width: 100%;
     }
 
-    .game-container.is-playing {
+    /* HANYA saat bermain aktif (semua overlay hidden) kotak menyesuaikan rasio arena */
+    .game-container.is-playing:not(:has(.overlay:not(.hidden))) {
         aspect-ratio: 1100 / 480;
         height: auto;
         min-height: unset;
     }
 
     .overlay {
-        padding: 14px 16px;
+        padding: 16px 16px;
     }
 
     .cli-header {
@@ -515,15 +517,29 @@ header h1 {
         display: none;
     }
 
+    .pause-title-box {
+        margin-top: 6px;
+    }
+
+    .pause-title-box h2 {
+        font-size: 1.25rem;
+        margin-bottom: 6px;
+    }
+
+    .pause-title-box p {
+        font-size: 0.84rem;
+        line-height: 1.35;
+    }
+
     .cli-nav {
-        gap: 8px;
+        gap: 10px;
         margin: auto 0;
     }
 
     .menu-item,
     .pause-item {
-        font-size: 0.9rem;
-        padding: 11px 10px;
+        font-size: 0.92rem;
+        padding: 12px 12px;
         border: 1px solid rgba(0, 255, 65, 0.25);
         background: rgba(0, 255, 65, 0.03);
         white-space: normal;
@@ -607,16 +623,17 @@ header h1 {
 
     .mobile-controls {
         margin-top: 10px;
-        gap: 8px;
+        gap: 10px;
     }
 
     .touch-btn {
-        padding: 20px 8px;
-        font-size: 0.88rem;
+        padding: 20px 0;
+        font-size: 1.65rem;
     }
 
     .pause-btn {
-        width: 60px;
+        width: 72px;
+        font-size: 1.15rem;
     }
 }
 
@@ -640,7 +657,12 @@ header h1 {
     }
 
     .touch-btn {
-        padding: 10px 8px;
-        font-size: 0.85rem;
+        padding: 10px 0;
+        font-size: 1.35rem;
+    }
+
+    .pause-btn {
+        width: 64px;
+        font-size: 1rem;
     }
 }

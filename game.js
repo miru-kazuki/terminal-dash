@@ -56,7 +56,7 @@ let player = {
     width: playerSize,
     height: playerSize,
     velocityY: 0,
-    gravityDir: 1, // 1 = bawah, -1 = atas (inverted)
+    gravityDir: 1,
     rotation: 0,
     isGrounded: true,
     trail: []
@@ -115,6 +115,17 @@ window.onload = function () {
     requestAnimationFrame(gameLoop);
 };
 
+// --- HELPER CONTAINER PLAYING STATE ---
+function setContainerPlaying(isPlaying) {
+    const container = document.querySelector(".game-container");
+    if (!container) return;
+    if (isPlaying) {
+        container.classList.add("is-playing");
+    } else {
+        container.classList.remove("is-playing");
+    }
+}
+
 // --- AKSI PLAYER (SHARED UNTUK KEYBOARD & TOUCH) ---
 function triggerPlayerJump() {
     if (gameState === "PLAYING" && player.isGrounded) {
@@ -164,7 +175,6 @@ function setupMobileControls() {
         });
     }
 
-    // Gesture langsung di canvas saat bermain (Tap = Jump, Swipe Atas/Bawah = Flip Gravity)
     if (board) {
         board.addEventListener("touchstart", (e) => {
             if (gameState !== "PLAYING") return;
@@ -179,7 +189,6 @@ function setupMobileControls() {
             const currentY = e.touches[0].clientY;
             const diffY = currentY - touchStartY;
 
-            // Jika swipe vertikal cukup jauh (> 35px), balik gravitasi
             if (Math.abs(diffY) > 35) {
                 triggerPlayerFlip();
                 touchStartY = currentY;
@@ -217,6 +226,8 @@ function checkAuthStatus() {
     const loginScreen = document.getElementById("loginScreen");
     const startScreen = document.getElementById("startScreen");
     const nameInput = document.getElementById("playerNameInput");
+
+    setContainerPlaying(false);
 
     if (!currentPlayer) {
         gameState = "LOGIN";
@@ -418,7 +429,7 @@ function executeMenuAction() {
 function pauseGame() {
     if (gameState !== "PLAYING") return;
     gameState = "PAUSED";
-    document.querySelector(".game-container").classList.remove("is-playing");
+    setContainerPlaying(false);
     selectedPauseIndex = 0;
     updatePauseSelection();
 
@@ -432,7 +443,7 @@ function pauseGame() {
 function resumeGame() {
     if (gameState !== "PAUSED") return;
     gameState = "PLAYING";
-    document.querySelector(".game-container").classList.add("is-playing");
+    setContainerPlaying(true);
     document.getElementById("pauseScreen").classList.add("hidden");
 
     if (bgm) {
@@ -497,7 +508,7 @@ function executeEndAction() {
 
 function returnToMainMenu() {
     gameState = "START";
-    document.querySelector(".game-container").classList.remove("is-playing");
+    setContainerPlaying(false);
     selectedMenuIndex = 0;
     updateMenuSelection();
 
@@ -576,7 +587,7 @@ function playSfx(type) {
 // --- RESET & MULAI GAME ---
 function startGame() {
     gameState = "PLAYING";
-    document.querySelector(".game-container").classList.add("is-playing");
+    setContainerPlaying(true);
     score = 0;
     elapsedTime = 0;
     speedMultiplier = 1.0;
@@ -622,7 +633,6 @@ function handleInput(e) {
         e.preventDefault();
     }
 
-    // 1. Navigasi saat berada di MAIN MENU (START)
     if (gameState === "START") {
         const manualBox = document.getElementById("manualBox");
         const leaderboardBox = document.getElementById("leaderboardBox");
@@ -673,7 +683,6 @@ function handleInput(e) {
         return;
     }
 
-    // 2. Navigasi saat berada di PAUSE MENU (PAUSED)
     if (gameState === "PAUSED") {
         const totalPauseItems = document.querySelectorAll(".pause-item").length;
         if (e.code === "Escape" || e.code === "KeyP") {
@@ -692,7 +701,6 @@ function handleInput(e) {
         return;
     }
 
-    // 3. Navigasi saat berada di END SCREEN (GAMEOVER / WIN)
     if (gameState === "GAMEOVER" || gameState === "WIN") {
         const totalEndItems = document.querySelectorAll(".end-item").length;
         if (e.code === "ArrowLeft" || e.code === "ArrowUp" || e.code === "KeyA" || e.code === "KeyW") {
@@ -711,7 +719,6 @@ function handleInput(e) {
         return;
     }
 
-    // 4. Kontrol saat PLAYING
     if (e.code === "Escape" || e.code === "KeyP") {
         pauseGame();
         return;
@@ -783,7 +790,6 @@ function updateGame(dt) {
         spawnFromBeatPattern();
     }
 
-    // Fisika Player
     player.trail.push({ x: player.x, y: player.y, rot: player.rotation });
     if (player.trail.length > 9) player.trail.shift();
 
@@ -806,7 +812,6 @@ function updateGame(dt) {
         player.rotation += 0.14 * player.gravityDir;
     }
 
-    // Update Obstacles
     for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
         obs.x -= currentSpeed;
@@ -826,7 +831,6 @@ function updateGame(dt) {
         }
     }
 
-    // Update Coins
     for (let i = coins.length - 1; i >= 0; i--) {
         let coin = coins[i];
         coin.x -= currentSpeed;
@@ -1106,7 +1110,7 @@ function triggerEndGame(result) {
     saveScoreToLeaderboard(currentPlayer, score, gameModes[modeIndex].label);
 
     gameState = result;
-    document.querySelector(".game-container").classList.remove("is-playing");
+    setContainerPlaying(false);
     selectedEndIndex = 0;
     updateEndSelection();
 
