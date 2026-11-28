@@ -149,6 +149,13 @@ function setupMobileControls() {
     const btnJump = document.getElementById("btnJump");
     const btnFlip = document.getElementById("btnFlip");
     const btnPause = document.getElementById("btnPause");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+
+    if (btnFullscreen) {
+        btnFullscreen.addEventListener("click", toggleFullscreen);
+        document.addEventListener("fullscreenchange", updateFullscreenButton);
+        updateFullscreenButton();
+    }
 
     if (btnJump) {
         btnJump.addEventListener("pointerdown", (e) => {
@@ -1134,51 +1141,50 @@ function triggerEndGame(result) {
     finalScoreText.textContent = `OP: ${currentPlayer} | SCORE: ${score}${recordBadge} | BEST: ${highScore}`;
 }
 
-// --- TOGGLE FULLSCREEN & AUTO-LANDSCAPE ---
-function toggleFullscreen() {
-    const docEl = document.documentElement;
+// --- FULLSCREEN MANUAL & AUTO-LANDSCAPE (ANDROID CHROME) ---
+function updateFullscreenButton() {
+    const button = document.getElementById("btnFullscreen");
+    if (!button) return;
 
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-        if (requestFs) {
-            requestFs.call(docEl).then(() => {
-                // Otomatis kunci layar ke landscape di Android Chrome jika didukung
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock("landscape").catch(() => {});
-                }
-            }).catch(() => {});
-        }
-        playSfx("coin");
-    } else {
-        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exitFs) {
-            exitFs.call(document).catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.unlock) {
-            screen.orientation.unlock();
-        }
-        playSfx("flip");
-    }
+    const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    button.innerHTML = isFullscreen ? "[ EXIT FULLSCREEN ]" : "[ FULLSCREEN &#x26F6; ]";
+    button.setAttribute("aria-label", isFullscreen ? "Keluar dari fullscreen" : "Aktifkan fullscreen");
 }
 
-function setupAutoFullscreenOnMobile() {
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 850;
-    if (!isMobile) return;
+async function toggleFullscreen() {
+    const docEl = document.documentElement;
+    const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 
-    const enterFullscreenOnce = () => {
-        const docEl = document.documentElement;
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-            const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-            if (requestFs) {
-                requestFs.call(docEl).then(() => {
-                    if (screen.orientation && screen.orientation.lock) {
-                        screen.orientation.lock("landscape").catch(() => {});
-                    }
-                }).catch(() => {});
+    try {
+        if (!isFullscreen) {
+            const requestFullscreen = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (!requestFullscreen) {
+                alert("Browser ini belum mendukung Fullscreen API. Coba buka game melalui Chrome Android.");
+                return;
             }
-        }
-    };
 
-    // Aktif otomatis pada sentuhan pertama di mana saja pada layar
-    document.addEventListener("pointerdown", enterFullscreenOnce, { once: true });
+            await requestFullscreen.call(docEl);
+
+            // Android Chrome dapat mengunci orientasi setelah fullscreen berhasil.
+            if (screen.orientation && typeof screen.orientation.lock === "function") {
+                try {
+                    await screen.orientation.lock("landscape");
+                } catch (orientationError) {
+                    // Beberapa perangkat/versi Android tidak mengizinkan orientation lock.
+                }
+            }
+            playSfx("coin");
+        } else {
+            const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exitFullscreen) await exitFullscreen.call(document);
+            if (screen.orientation && typeof screen.orientation.unlock === "function") {
+                screen.orientation.unlock();
+            }
+            playSfx("flip");
+        }
+    } catch (error) {
+        console.warn("Fullscreen tidak dapat diaktifkan:", error);
+    } finally {
+        updateFullscreenButton();
+    }
 }

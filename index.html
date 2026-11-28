@@ -2,10 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>TERMINAL DASH</title>
-    <link rel="stylesheet" href="style.css?v=4">
-    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/icon-192.png">
+    <meta name="theme-color" content="#090A0F">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -170,6 +173,12 @@
             </div>
         </div>
 
+        <!-- AKSI APLIKASI MOBILE -->
+        <div class="mobile-app-actions" id="mobileAppActions">
+            <button type="button" id="btnInstall" class="app-action-btn install-action" aria-label="Install TERMINAL DASH">[ INSTALL APP ]</button>
+            <button type="button" id="btnFullscreen" class="app-action-btn fullscreen-action" aria-label="Aktifkan fullscreen">[ FULLSCREEN &#x26F6; ]</button>
+        </div>
+
         <!-- TOUCH CONTROLS UNTUK MOBILE / TABLET -->
         <div id="mobileControls" class="mobile-controls">
             <button type="button" id="btnFlip" class="touch-btn flip-btn" aria-label="Flip Gravity">&#8645;</button>
@@ -180,6 +189,7 @@
 
     <audio id="bgm" preload="auto"></audio>
 
-    <script src="game.js?v=4"></script>
+    <script src="game.js?v=5"></script>
+    <script src="pwa.js?v=1"></script>
 </body>
 </html>
