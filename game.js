@@ -1160,3 +1160,25 @@ function toggleFullscreen() {
         playSfx("flip");
     }
 }
+
+function setupAutoFullscreenOnMobile() {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 850;
+    if (!isMobile) return;
+
+    const enterFullscreenOnce = () => {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (requestFs) {
+                requestFs.call(docEl).then(() => {
+                    if (screen.orientation && screen.orientation.lock) {
+                        screen.orientation.lock("landscape").catch(() => {});
+                    }
+                }).catch(() => {});
+            }
+        }
+    };
+
+    // Aktif otomatis pada sentuhan pertama di mana saja pada layar
+    document.addEventListener("pointerdown", enterFullscreenOnce, { once: true });
+}

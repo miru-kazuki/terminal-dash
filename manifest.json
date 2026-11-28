@@ -1,0 +1,9 @@
+{
+  "name": "TERMINAL DASH",
+  "short_name": "TerminalDash",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090A0F",
+  "theme_color": "#00FF41"
+}
