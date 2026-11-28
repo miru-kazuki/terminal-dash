@@ -149,6 +149,7 @@ function setupMobileControls() {
     const btnJump = document.getElementById("btnJump");
     const btnFlip = document.getElementById("btnFlip");
     const btnPause = document.getElementById("btnPause");
+    const btnFullscreen = document.getElementById("btnFullscreen");
 
     if (btnJump) {
         btnJump.addEventListener("pointerdown", (e) => {
@@ -172,6 +173,13 @@ function setupMobileControls() {
             } else if (gameState === "PAUSED") {
                 resumeGame();
             }
+        });
+    }
+
+    if (btnFullscreen) {
+        btnFullscreen.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            toggleFullscreen();
         });
     }
 
@@ -1132,4 +1140,31 @@ function triggerEndGame(result) {
 
     const recordBadge = isNewRecord ? " [NEW_RECORD!]" : "";
     finalScoreText.textContent = `OP: ${currentPlayer} | SCORE: ${score}${recordBadge} | BEST: ${highScore}`;
+}
+
+// --- TOGGLE FULLSCREEN & AUTO-LANDSCAPE ---
+function toggleFullscreen() {
+    const docEl = document.documentElement;
+
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (requestFs) {
+            requestFs.call(docEl).then(() => {
+                // Otomatis kunci layar ke landscape di Android Chrome jika didukung
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock("landscape").catch(() => {});
+                }
+            }).catch(() => {});
+        }
+        playSfx("coin");
+    } else {
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFs) {
+            exitFs.call(document).catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+        }
+        playSfx("flip");
+    }
 }
