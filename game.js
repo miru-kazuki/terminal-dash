@@ -495,6 +495,7 @@ function executeEndAction() {
 
 function returnToMainMenu() {
     gameState = "START";
+    document.querySelector(".game-container").classList.remove("is-playing");
     selectedMenuIndex = 0;
     updateMenuSelection();
 
@@ -573,6 +574,7 @@ function playSfx(type) {
 // --- RESET & MULAI GAME ---
 function startGame() {
     gameState = "PLAYING";
+    document.querySelector(".game-container").classList.add("is-playing");
     score = 0;
     elapsedTime = 0;
     speedMultiplier = 1.0;
@@ -1102,6 +1104,7 @@ function triggerEndGame(result) {
     saveScoreToLeaderboard(currentPlayer, score, gameModes[modeIndex].label);
 
     gameState = result;
+    document.querySelector(".game-container").classList.remove("is-playing");
     selectedEndIndex = 0;
     updateEndSelection();
 
